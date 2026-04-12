@@ -7,6 +7,7 @@
 typedef struct Car {
     // Constatnt
     float mass;
+    float enginePower;
     float wheelbase;
     float width;
     float length;
@@ -36,9 +37,10 @@ int main(void)
 
     Car car = {0};
     car.mass = 1200.0f;
-    car.wheelbase = 140.0f;
-    car.width = 100.0f;
-    car.length = 200.0f;
+    car.enginePower = 100.0f * 5000; // the 800 is the conversion from hp to N
+    car.width = 50.0f;
+    car.length = 100.0f;
+    car.wheelbase = car.length * 0.7f;
     car.position = (Vector2){screenWidth/2.0f, screenHeight/2.0f};
     car.velocity = (Vector2){0.0f, 0.0f};
     car.heading = 0.0f;
@@ -89,6 +91,8 @@ int main(void)
             DrawText(TextFormat("Steer Angle: %.2f", car.steerAngle), 10, 100, 20, BLACK);
             // Heading
             DrawText(TextFormat("Heading: %.2f", car.heading * RAD2DEG), 10, 130, 20, BLACK);
+            //Velocity
+            DrawText(TextFormat("Velocity: %.2f", Vector2Length(car.velocity) / 4.5f), 220, 40, 20, BLACK);
 
             // Drive Gear in top right
             DrawText(car.driveGear ? "Drive" : "Reverse", screenWidth - 100, 10, 20, DARKGRAY);
@@ -234,7 +238,8 @@ void UpdateCar(Car *car, float dt)
     float speed = fabsf(forwardSpeed);
 
     // --- ACCELERATION ---
-    float accel = car->throttle * 300.0f;
+    float engineForce = car->throttle * car->enginePower;
+    float accel = engineForce / car->mass;
     float brakeForce = car->brake * 400.0f;
 
     // Apply acceleration
